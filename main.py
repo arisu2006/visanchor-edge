@@ -1,16 +1,18 @@
-import cv2
+import pandas as pd
+import wfdb
+import matplotlib.pyplot as plt
 
-print("Initializing camera feed...")
-cap = cv2.VideoCapture(0)
+# Load the metadata CSV
+df = pd.read_csv('data/ptbxl_database.csv', index_col='ecg_id')
+print(df.head())
 
-while cap.isOpened():
-    ret, frame = cap.read()
-    if not ret:
-        break
+# Load one sample ECG waveform (record 00001)
+signal, fields = wfdb.rdsamp('data/00001_lr')
+print('Signal shape:', signal.shape)
+print('Fields:', fields)
 
-    cv2.imshow('Visanchor Edge Feed', frame)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
-
-cap.release()
-cv2.destroyAllWindows()
+# Plot Lead I of the waveform to visually confirm it's real ECG data
+plt.plot(signal[:, 0])
+plt.title('Sample ECG - Lead I')
+plt.savefig('sample_ecg.png')
+print('Saved sample_ecg.png')
